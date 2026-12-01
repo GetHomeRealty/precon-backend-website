@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     const kind = sp.get('kind') === 'pdf' ? 'pdf' : 'image' as UploadKind;
     const name = (sp.get('name') || '').slice(0, 100);
     const cap = (kind === 'pdf' ? PDF_MAX_BYTES : IMAGE_MAX_BYTES) + 64 * 1024;
-    if (Number(req.headers.get('content-length') || 0) > cap) return fail(413, kind === 'pdf' ? 'PDF is larger than 30 MB.' : 'Image is larger than 10 MB.');
+    if (Number(req.headers.get('content-length') || 0) > cap) return fail(413, kind === 'pdf' ? 'PDF is larger than 100 MB.' : 'Image is larger than 10 MB.');
     const form = await req.formData();
     const file = form.get('file');
     if (!(file instanceof File) || file.size === 0) return fail(400, 'Choose a file to upload.');

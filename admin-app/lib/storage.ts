@@ -13,7 +13,7 @@ const BUCKET = process.env.SUPABASE_BUCKET || 'media';
 const useSupabase = () => !!(SB_URL && SB_KEY);
 
 export const IMAGE_MAX_BYTES = 10 * 1024 * 1024; // before optimisation
-export const PDF_MAX_BYTES = 30 * 1024 * 1024;
+export const PDF_MAX_BYTES = 100 * 1024 * 1024;
 const IMAGE_FORMATS = new Set(['jpeg', 'png', 'webp', 'gif', 'avif', 'heif', 'tiff']);
 
 export type UploadKind = 'image' | 'pdf';
@@ -59,7 +59,7 @@ async function put(key: string, body: Buffer, contentType: string) {
 export async function storeUpload(buf: Buffer, kind: UploadKind, name?: string) {
   assertWritable();
   if (kind === 'pdf') {
-    if (buf.length > PDF_MAX_BYTES) throw new HttpError(413, 'PDF is larger than 30 MB.');
+    if (buf.length > PDF_MAX_BYTES) throw new HttpError(413, 'PDF is larger than 100 MB.');
     if (buf.subarray(0, 5).toString('latin1') !== '%PDF-') throw new HttpError(415, 'That file is not a PDF.');
     return { url: await put(newKey('pdf', name), buf, 'application/pdf'), bytes: buf.length };
   }

@@ -15,6 +15,9 @@ const config: NextConfig = {
   // Hide the Next.js dev-tools button (bottom-left) — it overlapped the admin sidebar.
   devIndicators: false,
   agentRules: false,
+  // proxy.ts runs on every request and buffers the body; the default 10 MB cut off PDF uploads
+  // ("Request body exceeded 10MB … Failed to parse body as FormData"). PDFs may be up to 100 MB.
+  experimental: { proxyClientMaxBodySize: '110mb' },
   // Server-rendered pages read the page templates and data.js at runtime.
   outputFileTracingIncludes: {
     '/[page]': ['./site-pages/**/*.html'],

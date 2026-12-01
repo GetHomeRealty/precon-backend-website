@@ -10,7 +10,7 @@ import { useToast } from './ui';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 const RAW_IMAGE_MAX = 25 * 1024 * 1024;
-const PDF_MAX = 30 * 1024 * 1024;
+const PDF_MAX = 100 * 1024 * 1024;
 const MB = (n: number) => `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
 
 function checkImage(f: File): string | null {
@@ -47,7 +47,7 @@ export async function uploadImage(file: File, name = ''): Promise<string> {
 
 export async function uploadPdf(file: File, name = ''): Promise<string> {
   if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) throw new ApiError(415, 'Choose a PDF file.');
-  if (file.size > PDF_MAX) throw new ApiError(413, `PDF is ${MB(file.size)} — the limit is 30 MB.`);
+  if (file.size > PDF_MAX) throw new ApiError(413, `PDF is ${MB(file.size)} — the limit is 100 MB.`);
   const plan = await api<{ mode: 'signed' | 'direct'; uploadUrl?: string; publicUrl?: string }>(`/api/admin/upload?name=${encodeURIComponent(name)}`, { method: 'PUT' });
   if (plan.mode === 'signed' && plan.uploadUrl) {
     const res = await fetch(plan.uploadUrl, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: file });
@@ -226,7 +226,7 @@ export function PdfInput({ value, onChange, id, nameHint = '' }: { value: string
     } finally { setBusy(null); }
   }
   if (busy) return <div className="pdf-chip" id={id}><span className="spinner" /><span className="grow">Uploading {busy}…</span></div>;
-  if (!value) return <div id={id}><DropZone accept="application/pdf,.pdf" onFiles={take} label="Upload a PDF" hint="PDF only · up to 30 MB" /></div>;
+  if (!value) return <div id={id}><DropZone accept="application/pdf,.pdf" onFiles={take} label="Upload a PDF" hint="PDF only · up to 100 MB" /></div>;
   return (
     <div className="pdf-chip" id={id}>
       <FileText size={20} color="var(--accent)" />

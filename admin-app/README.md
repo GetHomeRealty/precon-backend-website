@@ -37,7 +37,7 @@ npm run dev                      # http://localhost:3000 — site at /, admin at
 1. **Supabase**: create a project.
    - Copy the connection string from **Connect → Transaction pooler**. This is `DATABASE_URL`.
    - In **Storage**, create a **public** bucket named `media`. Optionally limit it to
-     `image/*` and `application/pdf` with a 30 MB file-size limit.
+     `image/*` and `application/pdf` with a 100 MB file-size limit.
    - Copy **Project URL** and the **service_role** key from **Settings → API** (server-only, never in browser code).
 2. **Database**: run once from your machine (and again after any schema change):
    ```bash
@@ -123,7 +123,7 @@ pretending the message was sent.
 - Input validation with zod on every endpoint. URLs must be `https://` or site paths
   (`javascript:` and `data:` are rejected). Text from the admin is neutralised before the public pages render it.
 - Uploads: file type is checked from the contents (not the extension); images are re-encoded to WebP
-  (max 2000 px, metadata stripped). PDFs must be real PDFs. Size limits: 10 MB per image, 30 MB per PDF.
+  (max 2000 px, metadata stripped). PDFs must be real PDFs. Size limits: 10 MB per image, 100 MB per PDF (nginx `client_max_body_size` must allow it, e.g. 110m).
 - Public lead form: same-origin, or an address listed in `PUBLIC_FORM_ORIGINS` (plus any localhost
   page in development, so local previews such as VS Code Live Server still save enquiries). Also a
   honeypot field, a per-IP rate limit and size caps. The form tries its own site's `/api` first, then
