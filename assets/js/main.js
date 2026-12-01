@@ -519,9 +519,10 @@
     bands.forEach(b=>io.observe(b));
   }
 
-  /* Home hero slideshow: real renders of featured projects (each project's own first image,
-     never shared), cross-fading with a slow zoom; each slide links to its project. Only when
-     the admin hasn't set a hero image and at least 3 projects have images. */
+  /* Home hero "story" tour of featured projects: each project's own first image (never shared),
+     with progress bars, its price / BHK / sizes and a "View project" link. Tap the left third to go
+     back, elsewhere to go on; press and hold (or hover with a mouse) to pause; ←/→ keys when focused.
+     Only when the admin hasn't set a hero image and at least 3 projects have images. */
   function heroSlideshow(){
     const hero=document.getElementById('home-hero'); if(!hero) return;
     const art=hero.querySelector('[data-cms="hero-art"]'); if(!art||art.querySelector('img')) return;
@@ -531,29 +532,58 @@
       if(!p||!p.id||seen.has(p.id)) continue; seen.add(p.id);
       const im=(p.images&&p.images[0])||(gal[p.id]||[])[0]; if(!im) continue;
       slides.push({p,src:/^(https?:)?\/\//.test(im)||im.charAt(0)==='/'?im:'/'+im});
-      if(slides.length===6) break;
+      if(slides.length===8) break;
     }
     if(slides.length<3) return;
     const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const page=c=>/visakh|vizag/i.test(c||'')?'visakhapatnam.html':'hyderabad.html';
+    const real=v=>{ v=String(v==null?'':v).trim(); return v&&!/^(—|-|–|n\/a|on request|price on request)$/i.test(v)?v:''; };
+    const DUR=6000, calm=calmMotion();
     art.classList.add('hero2-art--show'); hero.classList.add('hero2--show');
-    art.innerHTML=`<div class="hero2-show" role="region" aria-roledescription="carousel" aria-label="Featured projects">
-      ${slides.map((s,i)=>`<a class="hs-slide${i?'':' is-on'}" href="${page(s.p.city)}?project=${encodeURIComponent(s.p.id)}" aria-hidden="${i?'true':'false'}"${i?' tabindex="-1"':''}>
-        <img src="${esc(s.src)}" alt="${esc(s.p.name)}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async">
-        <span class="hs-cap"><b>${esc(s.p.name)}</b><span>${esc([s.p.area,s.p.city].filter(Boolean).join(', '))}</span></span></a>`).join('')}
-      <div class="hs-dots">${slides.map((s,i)=>`<button type="button" class="${i?'':'on'}" aria-label="Show ${esc(s.p.name)}"></button>`).join('')}</div>
+    art.innerHTML=`<div class="hero2-show" role="region" aria-roledescription="carousel" aria-label="Tour of featured projects" tabindex="0">
+      <div class="hs-bars" aria-hidden="true">${slides.map(()=>'<span><i></i></span>').join('')}</div>
+      <button type="button" class="hs-pause" aria-label="Pause the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+      ${slides.map((s,i)=>{ const p=s.p, facts=[real(p.rate),real(p.config),real(p.sizes)].filter(Boolean);
+        return `<div class="hs-slide${i?'':' is-on'}" aria-hidden="${i?'true':'false'}" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}: ${esc(p.name)}">
+        <img src="${esc(s.src)}" alt="${esc(p.name)}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async">
+        <div class="hs-cap"><b>${esc(p.name)}</b><span>${esc([p.area,p.city].filter(Boolean).join(', '))}</span>
+        <div class="hs-info">${facts.length?`<ul class="hs-facts">${facts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+          <a class="hs-go" href="${page(p.city)}?project=${encodeURIComponent(p.id)}"${i?' tabindex="-1"':''}>View project <span aria-hidden="true">→</span></a></div></div>
+      </div>`; }).join('')}
+      <p class="hs-sr" aria-live="polite"></p>
     </div>`;
-    const els=[...art.querySelectorAll('.hs-slide')], dots=[...art.querySelectorAll('.hs-dots button')];
-    let i=0, timer=0;
-    const show=k=>{ i=(k+els.length)%els.length;
-      els.forEach((e,j)=>{ e.classList.toggle('is-on',j===i); e.setAttribute('aria-hidden',j===i?'false':'true'); e.tabIndex=j===i?0:-1; });
-      dots.forEach((d,j)=>d.classList.toggle('on',j===i)); };
-    const play=()=>{ clearInterval(timer); if(!calmMotion()) timer=setInterval(()=>{ if(!document.hidden) show(i+1); },5500); };
-    dots.forEach((d,j)=>d.addEventListener('click',()=>{ show(j); play(); }));
-    const box=art.querySelector('.hero2-show');
-    box.addEventListener('mouseenter',()=>clearInterval(timer)); box.addEventListener('mouseleave',play);
-    box.addEventListener('focusin',()=>clearInterval(timer)); box.addEventListener('focusout',play);
-    play();
+    const box=art.querySelector('.hero2-show'), els=[...box.querySelectorAll('.hs-slide')], bars=[...box.querySelectorAll('.hs-bars span')];
+    const btn=box.querySelector('.hs-pause'), sr=box.querySelector('.hs-sr');
+    let i=0, held=false, userPaused=calm, hover=false;
+    const paused=()=>userPaused||held||hover||document.hidden;
+    // the timer decides when to move on (the bar's CSS fill is only the picture of it)
+    let left=DUR, startedAt=0, timer=0;
+    const clock=()=>{ clearTimeout(timer);
+      if(paused()){ if(startedAt){ left=Math.max(0,left-(Date.now()-startedAt)); startedAt=0; } return; }
+      if(!startedAt){ startedAt=Date.now(); timer=setTimeout(()=>show(i+1),left); } };
+    const sync=()=>{ clock(); box.classList.toggle('is-paused',paused()); btn.setAttribute('aria-label',userPaused?'Play the tour':'Pause the tour'); btn.classList.toggle('is-play',userPaused); };
+    const show=(k,announce)=>{ i=(k+els.length)%els.length;
+      els.forEach((e,j)=>{ e.classList.toggle('is-on',j===i); e.setAttribute('aria-hidden',j===i?'false':'true'); e.querySelector('.hs-go').tabIndex=j===i?0:-1; });
+      bars.forEach((b,j)=>{ b.classList.toggle('done',j<i); b.classList.remove('on'); });
+      void bars[i].offsetWidth; bars[i].classList.add('on');               // restart this bar's fill
+      left=DUR; startedAt=0;
+      if(announce) sr.textContent=`${i+1} of ${els.length}: ${slides[i].p.name}`;
+      sync(); };
+    box.style.setProperty('--hs-dur',DUR+'ms');
+    // tap / click: left third = back, the rest = forward (links and the pause button keep their own clicks)
+    let downAt=0, downX=0;
+    box.addEventListener('pointerdown',e=>{ if(e.target.closest('a,button')) return; downAt=Date.now(); downX=e.clientX; held=false;
+      clearTimeout(box._hold); box._hold=setTimeout(()=>{ held=true; sync(); },260); });
+    const up=e=>{ clearTimeout(box._hold); if(!downAt) return; const wasHeld=held; held=false; downAt=0;
+      if(!wasHeld&&e&&e.type==='pointerup'){ const r=box.getBoundingClientRect(); show((downX-r.left)<r.width/3?i-1:i+1,true); } else sync(); };
+    box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up); box.addEventListener('pointerleave',()=>{ if(downAt) up(); });
+    box.addEventListener('contextmenu',e=>{ if(held) e.preventDefault(); });
+    if(matchMedia('(hover: hover) and (pointer: fine)').matches){
+      box.addEventListener('mouseenter',()=>{ hover=true; sync(); }); box.addEventListener('mouseleave',()=>{ hover=false; sync(); }); }
+    btn.addEventListener('click',()=>{ userPaused=!userPaused; sync(); });
+    box.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){ e.preventDefault(); show(i+1,true); } else if(e.key==='ArrowLeft'){ e.preventDefault(); show(i-1,true); } });
+    document.addEventListener('visibilitychange',sync);
+    show(0);
   }
 
   /* Home hero: windows lighting up across the skyline, a live project count,
