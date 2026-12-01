@@ -536,7 +536,7 @@
     if(slides.length<3) return;
     const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const page=c=>/visakh|vizag/i.test(c||'')?'visakhapatnam.html':'hyderabad.html';
-    art.classList.add('hero2-art--show');
+    art.classList.add('hero2-art--show'); hero.classList.add('hero2--show');
     art.innerHTML=`<div class="hero2-show" role="region" aria-roledescription="carousel" aria-label="Featured projects">
       ${slides.map((s,i)=>`<a class="hs-slide${i?'':' is-on'}" href="${page(s.p.city)}?project=${encodeURIComponent(s.p.id)}" aria-hidden="${i?'true':'false'}"${i?' tabindex="-1"':''}>
         <img src="${esc(s.src)}" alt="${esc(s.p.name)}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async">

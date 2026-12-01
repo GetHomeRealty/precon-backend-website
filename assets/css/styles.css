@@ -2223,6 +2223,14 @@ section[id],[id].section{scroll-margin-top:calc(var(--header-h) + 18px)}
 .hs-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.5);cursor:pointer;transition:width .35s ease,background .35s ease}
 .hs-dots button.on{width:24px;background:#fff}
 .hs-slide:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+/* wider slideshow: the right column takes more of the row, and on wide screens the card
+   runs into the page margin */
+@media(min-width:861px){
+  .hero2--show .hero2-grid{grid-template-columns:1fr 1fr}
+  .hero2--show .hero2-right{min-height:clamp(360px,40vw,580px)}
+  .hero2-show{inset:5% 0 7% 0}
+}
+@media(min-width:1320px){.hero2-show{right:max(calc((1200px - 100vw) / 4), -220px)}}
 @media(max-width:860px){.hero2-show{inset:4% 2% 6% 2%}.hs-cap{right:30%}}
 
 /* Scroll reveal: gentler, springier rise (same .anim-up / .in classes) */
