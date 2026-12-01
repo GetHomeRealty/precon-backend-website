@@ -2198,3 +2198,58 @@ section[id],[id].section{scroll-margin-top:calc(var(--header-h) + 18px)}
 /* map hover popups placed to fit (maps.js fitPopup): opened below the pin -> arrow on top; nudged sideways -> no arrow */
 .leaflet-popup.gh-pop-below .leaflet-popup-tip-container{top:-19px;transform:rotate(180deg)}
 .leaflet-popup.gh-pop-shift .leaflet-popup-tip-container{display:none}
+
+/* =========================================================
+   Motion pass — hero slideshow, stat count-up (main.js),
+   popup open / section transitions (maps.js).
+   Everything here is switched off under prefers-reduced-motion.
+   ========================================================= */
+
+/* Home hero slideshow: each featured project's own render, cross-fading with a slow zoom */
+.hero2-art--show{animation:none;transform:none}
+.hero2-show{position:absolute;inset:7% 3% 9% 9%;border-radius:22px;overflow:hidden;background:#0d1626;
+  box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12);opacity:0;animation:heroFadeUp .9s ease forwards .45s}
+.hs-slide{position:absolute;inset:0;display:block;opacity:0;transition:opacity 1.1s ease;color:#fff;text-decoration:none}
+.hs-slide.is-on{opacity:1;z-index:1}
+.hs-slide img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.1);transition:transform 6.5s ease-out}
+.hs-slide.is-on img{transform:scale(1)}
+.hs-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,22,.55) 0%,rgba(8,12,22,0) 32%,rgba(8,12,22,0) 70%,rgba(8,12,22,.55) 100%);pointer-events:none}
+.hs-cap{position:absolute;z-index:2;left:1.1rem;top:1rem;right:40%;display:flex;flex-direction:column;gap:.15rem;
+  opacity:0;transform:translateY(8px);transition:opacity .6s ease .35s,transform .6s ease .35s}
+.hs-slide.is-on .hs-cap{opacity:1;transform:none}
+.hs-cap b{font-family:var(--ff-display);font-size:clamp(1rem,1.5vw,1.25rem);font-weight:600;line-height:1.15;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.hs-cap span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.hs-dots{position:absolute;z-index:3;left:50%;bottom:.9rem;transform:translateX(-50%);display:flex;gap:.4rem}
+.hs-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.5);cursor:pointer;transition:width .35s ease,background .35s ease}
+.hs-dots button.on{width:24px;background:#fff}
+.hs-slide:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media(max-width:860px){.hero2-show{inset:4% 2% 6% 2%}.hs-cap{right:30%}}
+
+/* Scroll reveal: gentler, springier rise (same .anim-up / .in classes) */
+.anim-up{transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.stat-band .stat b{font-variant-numeric:tabular-nums}
+
+/* Project popup: rises in on open; each section's content cascades in when shown */
+.pm-scrim--page{transition:opacity .3s ease,visibility .3s}
+.pm-scrim--page .pm-panel--deck{transform:translateY(22px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.pm-scrim--page.open .pm-panel--deck{transform:none}
+.pm-strack{transition:transform .5s cubic-bezier(.22,.75,.18,1)}
+@keyframes pmRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pm-sl[aria-hidden="false"] .pm-body>*{animation:pmRise .5s cubic-bezier(.2,.7,.2,1) both}
+.pm-sl[aria-hidden="false"] .pm-body>*:nth-child(2){animation-delay:.06s}
+.pm-sl[aria-hidden="false"] .pm-body>*:nth-child(3){animation-delay:.12s}
+.pm-sl[aria-hidden="false"] .pm-body>*:nth-child(4){animation-delay:.18s}
+.pm-sl[aria-hidden="false"] .pm-body>*:nth-child(n+5){animation-delay:.24s}
+/* sliding highlight behind the active section tab */
+.pm-steps{position:relative}
+.pm-ink{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--red);opacity:0;pointer-events:none;
+  transition:transform .42s cubic-bezier(.2,.8,.2,1),width .42s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.pm-ink.on{opacity:1}
+.pm-step{position:relative;z-index:1;transition:color .3s ease,border-color .3s ease,background .3s ease}
+.pm-steps .pm-step.is-on{background:transparent;border-color:var(--red);color:#fff}
+
+@media(prefers-reduced-motion:reduce){
+  .hero2-show,.hs-cap{opacity:1;transform:none;animation:none}
+  .hs-slide img{transform:none}
+  .pm-sl[aria-hidden="false"] .pm-body>*{animation:none}
+}

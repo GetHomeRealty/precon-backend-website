@@ -459,9 +459,12 @@
     wireNav();wireForms();renderProperties();wireWhatsApp();
     if(window.GHR_PAGE_INIT)window.GHR_PAGE_INIT();
     if(window.GHR.applyCms)window.GHR.applyCms(page); // admin-managed text/images (cms.js)
+    autoReveal(); // section headings, text, cards and images fade up as they scroll into view
     wireReveal(); // run after page-specific content (e.g. What We Do / Client Stories) is injected
     fillGridGaps();
+    heroSlideshow(); // before heroMotion: replaces the skyline drawing with project renders
     heroMotion();
+    countUpStats();
     swipeDots();
   });
 
@@ -481,6 +484,76 @@
       row.addEventListener('scroll',()=>{ hint.classList.add('used'); cancelAnimationFrame(raf); raf=requestAnimationFrame(sync); },{passive:true});
       build(); let t; window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(build,150)});
     });
+  }
+
+  const calmMotion=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* Scroll reveal for content that isn't hand-tagged with .anim-up: section headings and
+     text, cards, steps, split blocks and stats. Skips the heroes, the project popup and
+     anything already animated (or inside something that is). */
+  function autoReveal(){
+    if(calmMotion()||!('IntersectionObserver'in window)) return;
+    const SEL='.section-head,.section .eyebrow,.section .h2,.section .lead,.card,.story,.step,.split>*,.cta-band,.ticks li,.feature-list li,.stat-band .stat';
+    document.querySelectorAll(SEL).forEach(e=>{
+      if(e.closest('.hero,.hero2,.pm-scrim,.leaflet-container,[data-gh-header],[data-gh-footer],.anim-up')) return;
+      if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed') return;   // hidden (closed tab etc.) — leave as is
+      e.classList.add('anim-up');
+    });
+  }
+
+  /* Stats ("1,200+", "₹600 Cr+", "4.9/5", "150") count up from zero the first time they
+     scroll into view, keeping their prefix, suffix, separators and decimals. */
+  function countUpStats(){
+    const bands=[...document.querySelectorAll('.stat-band')]; if(!bands.length) return;
+    const run=b=>b.querySelectorAll('.stat b').forEach(el=>{
+      const m=el.textContent.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/); if(!m) return;
+      const [,pre,num,post]=m, target=parseFloat(num.replace(/,/g,'')), dec=(num.split('.')[1]||'').length, comma=num.includes(',');
+      const fmt=v=>{ const s=v.toFixed(dec); return comma?Number(s).toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec}):s; };
+      const t0=performance.now(), dur=1600;
+      const tick=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+        el.textContent=pre+fmt(target*e)+post; if(k<1) requestAnimationFrame(tick); else el.textContent=pre+num+post; };
+      el.textContent=pre+fmt(0)+post; requestAnimationFrame(tick);
+    });
+    if(calmMotion()||!('IntersectionObserver'in window)) return;
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ io.unobserve(e.target); run(e.target); } }),{threshold:.35});
+    bands.forEach(b=>io.observe(b));
+  }
+
+  /* Home hero slideshow: real renders of featured projects (each project's own first image,
+     never shared), cross-fading with a slow zoom; each slide links to its project. Only when
+     the admin hasn't set a hero image and at least 3 projects have images. */
+  function heroSlideshow(){
+    const hero=document.getElementById('home-hero'); if(!hero) return;
+    const art=hero.querySelector('[data-cms="hero-art"]'); if(!art||art.querySelector('img')) return;
+    const G=window.GHR, gal=G.GHR_IMAGES||{}, seen=new Set(), slides=[];
+    const pool=[...(G.featuredProjects||[]),...(G.GHR_DEVELOPERS||[])];
+    for(const p of pool){
+      if(!p||!p.id||seen.has(p.id)) continue; seen.add(p.id);
+      const im=(p.images&&p.images[0])||(gal[p.id]||[])[0]; if(!im) continue;
+      slides.push({p,src:/^(https?:)?\/\//.test(im)||im.charAt(0)==='/'?im:'/'+im});
+      if(slides.length===6) break;
+    }
+    if(slides.length<3) return;
+    const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const page=c=>/visakh|vizag/i.test(c||'')?'visakhapatnam.html':'hyderabad.html';
+    art.classList.add('hero2-art--show');
+    art.innerHTML=`<div class="hero2-show" role="region" aria-roledescription="carousel" aria-label="Featured projects">
+      ${slides.map((s,i)=>`<a class="hs-slide${i?'':' is-on'}" href="${page(s.p.city)}?project=${encodeURIComponent(s.p.id)}" aria-hidden="${i?'true':'false'}"${i?' tabindex="-1"':''}>
+        <img src="${esc(s.src)}" alt="${esc(s.p.name)}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async">
+        <span class="hs-cap"><b>${esc(s.p.name)}</b><span>${esc([s.p.area,s.p.city].filter(Boolean).join(', '))}</span></span></a>`).join('')}
+      <div class="hs-dots">${slides.map((s,i)=>`<button type="button" class="${i?'':'on'}" aria-label="Show ${esc(s.p.name)}"></button>`).join('')}</div>
+    </div>`;
+    const els=[...art.querySelectorAll('.hs-slide')], dots=[...art.querySelectorAll('.hs-dots button')];
+    let i=0, timer=0;
+    const show=k=>{ i=(k+els.length)%els.length;
+      els.forEach((e,j)=>{ e.classList.toggle('is-on',j===i); e.setAttribute('aria-hidden',j===i?'false':'true'); e.tabIndex=j===i?0:-1; });
+      dots.forEach((d,j)=>d.classList.toggle('on',j===i)); };
+    const play=()=>{ clearInterval(timer); if(!calmMotion()) timer=setInterval(()=>{ if(!document.hidden) show(i+1); },5500); };
+    dots.forEach((d,j)=>d.addEventListener('click',()=>{ show(j); play(); }));
+    const box=art.querySelector('.hero2-show');
+    box.addEventListener('mouseenter',()=>clearInterval(timer)); box.addEventListener('mouseleave',play);
+    box.addEventListener('focusin',()=>clearInterval(timer)); box.addEventListener('focusout',play);
+    play();
   }
 
   /* Home hero: windows lighting up across the skyline, a live project count,

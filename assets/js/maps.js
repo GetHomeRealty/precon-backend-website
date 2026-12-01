@@ -780,7 +780,7 @@
 
   function deckHtml(S,slides){
     return `<div class="pm-deckhead"><button type="button" class="pm-back" data-pm-close aria-label="Back to projects">&#8592;<span> Back</span></button>
-      <span class="pm-dtitle">${esc(S.d.name)}</span><nav class="pm-steps" role="tablist" aria-label="${esc(S.d.name)} — sections">${slides.map((s,i)=>
+      <span class="pm-dtitle">${esc(S.d.name)}</span><nav class="pm-steps" role="tablist" aria-label="${esc(S.d.name)} — sections"><span class="pm-ink" aria-hidden="true"></span>${slides.map((s,i)=>
       `<button type="button" role="tab" class="pm-step" data-go="${i}" aria-controls="pm-sl-${i}">${esc(s.label)}</button>`).join('')}</nav>
       <button class="pm-close" data-pm-close aria-label="Close details">&times;</button></div>
     <div class="pm-deck" data-deck><div class="pm-strack" data-strack>${slides.map((s,i)=>
@@ -792,6 +792,16 @@
     </div>`;
   }
 
+  /* The red highlight behind the active section tab glides to it (instant on first render). */
+  function moveInk(instant){
+    const ink=_panel&&_panel.querySelector('.pm-ink'), b=_panel&&_panel.querySelector('[data-go].is-on');
+    if(!ink||!b) return;
+    if(instant) ink.style.transition='none';
+    ink.style.width=b.offsetWidth+'px'; ink.style.height=b.offsetHeight+'px';
+    ink.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+    ink.classList.add('on');
+    if(instant){ void ink.offsetWidth; ink.style.transition=''; }
+  }
   function goSlide(i,instant){
     if(!_deck) return;
     const n=_deck.slides.length; i=Math.max(0,Math.min(n-1,i)); _deck.i=i;
@@ -800,6 +810,7 @@
     track.style.transform=`translateX(${-100*i}%)`;
     _panel.querySelectorAll('[data-go]').forEach((b,j)=>{ b.classList.toggle('is-on',j===i); b.setAttribute('aria-selected',j===i?'true':'false'); b.tabIndex=j===i?0:-1;
       if(j===i&&b.scrollIntoView) b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.clientWidth/2+b.clientWidth/2,behavior:instant?'auto':'smooth'}); });
+    moveInk(instant);
     _panel.querySelectorAll('[data-sl]').forEach((s,j)=>{ s.setAttribute('aria-hidden',j===i?'false':'true'); if(j===i) s.scrollTop=0; s.inert=j!==i; });
     _panel.querySelector('[data-count]').textContent=i+1;
     _panel.querySelector('[data-prev]').disabled=i===0;
@@ -928,7 +939,7 @@
     }
   }
   window.addEventListener('popstate',()=>{ if(_modal&&_modal.classList.contains('open')&&!new URLSearchParams(location.search).has('project')) closeModal(true); });
-  window.addEventListener('resize',()=>{ if(_modal&&_modal.classList.contains('open')) placeUnderHeader(); });
+  window.addEventListener('resize',()=>{ if(_modal&&_modal.classList.contains('open')){ placeUnderHeader(); moveInk(true); } });
   function locateOnMap(id){
     closeModal();
     const m=_markers[id];
