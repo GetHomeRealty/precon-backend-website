@@ -382,6 +382,10 @@ alter table projects add column if not exists availability_internal_notes text; 
 -- Which projects an enquirer looked at before sending the form ([{slug, name, views, last}]),
 -- and anonymous daily view totals per project (no IPs, no visitor identifiers).
 alter table leads add column if not exists viewed_projects jsonb not null default '[]'::jsonb;
+-- forwarding to the brokerage CRM (lib/crm.ts)
+alter table leads add column if not exists crm_lead_id integer;
+alter table leads add column if not exists crm_sent_at timestamptz;
+alter table leads add column if not exists crm_error   text;
 create table if not exists project_views (
   slug   text not null,
   day    date not null default current_date,

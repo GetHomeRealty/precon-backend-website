@@ -5,6 +5,8 @@
 // from somewhere else (a separate static host, or a local preview such as VS Code
 // Live Server) may post here only if listed in PUBLIC_FORM_ORIGINS; in development
 // any localhost / 127.0.0.1 page is allowed too.
+import { after } from 'next/server';
+import { forwardLeadToCrm } from '@/lib/crm';
 import { one, q } from '@/lib/db';
 import { clientIp, fail, handle, HttpError, json, readJson } from '@/lib/http';
 import { PublicLead, resolveViewed } from '@/lib/leads';
@@ -66,11 +68,12 @@ export async function POST(req: Request) {
       if (p) { projectId = p.id; refLabel = `Project: ${p.name}`; }
     }
     const viewed = await resolveViewed(d.viewed);
-    await q(
+    const [row] = await q(
       `insert into leads (name, phone, email, message, inquiry_type, property_id, project_id, reference_label, source, details, ip, user_agent, viewed_projects)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13::jsonb)`,
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13::jsonb) returning id`,
       [d.name, d.phone, d.email, d.message, d.inquiry_type, propertyId, projectId, refLabel, d.source,
         JSON.stringify(d.details || {}), ip, (req.headers.get('user-agent') || '').slice(0, 300), JSON.stringify(viewed)]);
+    after(() => forwardLeadToCrm(Number(row.id))); // to the brokerage CRM, once the visitor has their reply
     return withCors(json({ ok: true }, 201), origin);
   } catch (e) { return withCors(handle(e), origin); }
 }
