@@ -38,6 +38,9 @@ const config: NextConfig = {
       { source: '/assets/img/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] },
       { source: '/assets/css/:path*', headers: [{ key: 'Cache-Control', value: 'public, no-cache' }] },
       { source: '/assets/js/:path*', headers: [{ key: 'Cache-Control', value: 'public, no-cache' }] },
+      // …unless the page asked for a fingerprinted copy (?v=<content hash>, lib/seo/render.ts): that
+      // exact file never changes, so it is kept for a year.
+      { source: '/assets/:dir(css|js)/:path*', has: [{ type: 'query', key: 'v' }], headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/admin/:path*', headers: adminHeaders },
       { source: '/admin', headers: adminHeaders },
       { source: '/api/admin/:path*', headers: adminHeaders },

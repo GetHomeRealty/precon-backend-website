@@ -532,7 +532,10 @@
     for(const p of pool){
       if(!p||!p.id||seen.has(p.id)) continue; seen.add(p.id);
       const im=(p.images&&p.images[0])||(gal[p.id]||[])[0]; if(!im) continue;
-      slides.push({p,src:/^(https?:)?\/\//.test(im)||im.charAt(0)==='/'?im:'/'+im});
+      const src=/^(https?:)?\/\//.test(im)||im.charAt(0)==='/'?im:'/'+im;
+      // phones get the 900px copy made for each project's first gallery photo (<name>.sm.webp)
+      const g0=(gal[p.id]||[])[0], sm=g0&&/^assets\/img\/projects\/.+\.webp$/.test(g0)&&src==='/'+g0?src.replace(/\.webp$/,'.sm.webp'):'';
+      slides.push({p,src,sm});
       if(slides.length===8) break;
     }
     if(slides.length<3) return;
@@ -543,7 +546,7 @@
     const box=document.createElement('div');
     box.className='hero2-show'; box.tabIndex=0;
     box.setAttribute('role','region'); box.setAttribute('aria-roledescription','carousel'); box.setAttribute('aria-label','Tour of featured projects');
-    box.innerHTML=`${slides.map((s,i)=>`<div class="hs-slide${i?'':' is-on'}" aria-hidden="true"><img src="${esc(s.src)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"></div>`).join('')}
+    box.innerHTML=`${slides.map((s,i)=>`<div class="hs-slide${i?'':' is-on'}" aria-hidden="true"><picture>${s.sm?`<source media="(max-width: 860px)" srcset="${esc(s.sm)}">`:''}<img src="${esc(s.src)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"></picture></div>`).join('')}
       <div class="hs-panel">
         ${slides.map((s,i)=>{ const p=s.p, facts=[real(p.rate),real(p.config),real(p.sizes)].filter(Boolean);
           return `<div class="hs-cap${i?'':' is-on'}" aria-hidden="${i?'true':'false'}" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}: ${esc(p.name)}">

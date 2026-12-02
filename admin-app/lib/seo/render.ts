@@ -3,6 +3,7 @@
 //    generated SEO <head> block.
 //  • New SEO pages (/properties/…, /projects/… etc.) use the same assets, header,
 //    footer, scripts and CSS classes as the existing pages — no new design.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -42,7 +43,25 @@ export function injectHead(html: string, head: string) {
   return stripped.replace(/(<meta name="viewport"[^>]*>)/i, `$1\n${head}`);
 }
 
+// Each CSS/JS link gets ?v=<content hash>, so browsers can keep the files for a year (see
+// next.config.ts) and still fetch the new copy the moment a deploy changes one.
+const ASSET_DIR = path.join(process.cwd(), 'public', 'assets');
+const assetHash = new Map<string, string>();
+function assetVersion(rel: string) {
+  let v = assetHash.get(rel);
+  if (v === undefined) {
+    try { v = crypto.createHash('sha1').update(fs.readFileSync(path.join(ASSET_DIR, rel))).digest('hex').slice(0, 10); } catch { v = ''; }
+    assetHash.set(rel, v);
+  }
+  return v;
+}
+export function versionAssets(html: string) {
+  return html.replace(/((?:src|href)=")(\/?assets\/((?:css|js)\/[\w.-]+\.(?:css|js)))"/g,
+    (m, pre: string, url: string, rel: string) => { const v = assetVersion(rel); return v ? `${pre}${url}?v=${v}"` : m; });
+}
+
 export function htmlResponse(body: string, status = 200) {
+  body = versionAssets(body);
   return new Response(body, {
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PAGE_CACHE, 'X-Content-Type-Options': 'nosniff' },
