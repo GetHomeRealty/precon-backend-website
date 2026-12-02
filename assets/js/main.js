@@ -546,7 +546,7 @@
     const box=document.createElement('div');
     box.className='hero2-show'; box.tabIndex=0;
     box.setAttribute('role','region'); box.setAttribute('aria-roledescription','carousel'); box.setAttribute('aria-label','Tour of featured projects');
-    box.innerHTML=`${slides.map((s,i)=>`<div class="hs-slide${i?'':' is-on'}" aria-hidden="true"><picture>${s.sm?`<source media="(max-width: 860px)" srcset="${esc(s.sm)}">`:''}<img src="${esc(s.src)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"></picture></div>`).join('')}
+    box.innerHTML=`${slides.map((s,i)=>`<div class="hs-slide${i?'':' is-on'}" aria-hidden="true"><picture>${s.sm?`<source media="(max-width: 860px)" ${i?'data-srcset':'srcset'}="${esc(s.sm)}">`:''}<img ${i?'data-src':'src'}="${esc(s.src)}" alt="" ${i?'':'fetchpriority="high"'} decoding="async"></picture></div>`).join('')}
       <div class="hs-panel">
         ${slides.map((s,i)=>{ const p=s.p, facts=[real(p.rate),real(p.config),real(p.sizes)].filter(Boolean);
           return `<div class="hs-cap${i?'':' is-on'}" aria-hidden="${i?'true':'false'}" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}: ${esc(p.name)}">
@@ -574,7 +574,13 @@
       if(paused()){ if(startedAt){ left=Math.max(0,left-(Date.now()-startedAt)); startedAt=0; } return; }
       if(!startedAt){ startedAt=Date.now(); timer=setTimeout(()=>show(i+1),left); } };
     const sync=()=>{ clock(); box.classList.toggle('is-paused',paused()); btn.setAttribute('aria-label',userPaused?'Play the tour':'Pause the tour'); btn.classList.toggle('is-play',userPaused); };
-    const show=(k,announce)=>{ i=(k+imgs.length)%imgs.length;
+    // slides 2… fetch their photos only once the first is in (so it gets the bandwidth), or when shown
+    const wake=sl=>sl.querySelectorAll('[data-src],[data-srcset]').forEach(e=>{
+      if(e.dataset.srcset){ e.srcset=e.dataset.srcset; e.removeAttribute('data-srcset'); }
+      if(e.dataset.src){ e.src=e.dataset.src; e.removeAttribute('data-src'); } });
+    const first=imgs[0].querySelector('img'), wakeAll=()=>imgs.forEach(wake);
+    if(first.complete) setTimeout(wakeAll,300); else { first.addEventListener('load',wakeAll,{once:true}); first.addEventListener('error',wakeAll,{once:true}); setTimeout(wakeAll,4000); }
+    const show=(k,announce)=>{ i=(k+imgs.length)%imgs.length; wake(imgs[i]);
       imgs.forEach((e,j)=>e.classList.toggle('is-on',j===i));
       caps.forEach((c,j)=>{ c.classList.toggle('is-on',j===i); c.setAttribute('aria-hidden',j===i?'false':'true'); c.querySelector('.hs-go').tabIndex=j===i?0:-1; });
       bars.forEach((b,j)=>{ b.classList.toggle('done',j<i); b.classList.remove('on'); });

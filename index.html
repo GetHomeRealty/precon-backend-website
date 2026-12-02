@@ -601,12 +601,15 @@ window.GHR_PAGE_INIT=function(){
   const spares=window.GHR.GHR_DEVELOPERS.filter(d=>inCity(d)&&!used.has(d.id)&&local(d.id));
   const nextSpare=()=>{ while(spares.length){ const d=spares.shift(); if(!used.has(d.id)){ used.add(d.id); return d; } } return null; };
   while(feat.length<FEAT_N){ const d=nextSpare(); if(!d) break; feat.push(d); }
+  // phones: a project's first gallery photo has a 900px copy (<name>.sm.webp) — plenty for a card
+  const PHONE=matchMedia('(max-width: 860px)').matches;
+  const small=(id,u)=>PHONE&&u===(IMG[id]||[])[0]&&/^assets\/img\/projects\/.+\.webp$/.test(u)?u.replace(/\.webp$/,'.sm.webp'):u;
   const cardHtml=(d,i)=>{
     const img=pics(d.id)[0]||'';
     const page=d.city==='Hyderabad'?'hyderabad.html':'visakhapatnam.html';
     const big=i===0?' feat-card--lead':'';
     return `<a class="feat-card${big}" href="${page}?project=${d.id}" style="--i:${i}">
-      <div class="feat-img" data-pid="${d.id}"${img?` style="background-image:url('${img}')"`:' data-noimg'}></div>
+      <div class="feat-img" data-pid="${d.id}"${img?'':' data-noimg'}></div>
       <div class="feat-tint"></div>
       <span class="feat-sheen" aria-hidden="true"></span>
       <div class="feat-meta">
@@ -629,12 +632,16 @@ window.GHR_PAGE_INIT=function(){
       const fresh=tmp.firstElementChild; if(card.classList.contains('feat-in')) fresh.classList.add('feat-in');
       card.replaceWith(fresh); verify(fresh,i); };
     const tryNext=()=>{ if(k>=list.length) return giveUp();
-      const u=list[k++], im=new Image();
+      const u=small(el.dataset.pid,list[k++]), im=new Image();
       im.onload=()=>{ el.removeAttribute('data-noimg'); el.style.backgroundImage=`url('${u}')`; };
       im.onerror=tryNext; im.src=u; };
     tryNext();
   };
-  [...fgrid.children].forEach(verify);
+  // photos load as the cards come near the screen, so they don't hold up the hero photo
+  if('IntersectionObserver' in window){
+    const lio=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ lio.unobserve(e.target); verify(e.target,[...fgrid.children].indexOf(e.target)); } }),{rootMargin:'300px 0px'});
+    [...fgrid.children].forEach(c=>lio.observe(c));
+  } else [...fgrid.children].forEach(verify);
   // Featured Properties — staggered scroll-reveal entrance
   (function(){
     const cards=document.querySelectorAll('#featuredGrid .feat-card');
