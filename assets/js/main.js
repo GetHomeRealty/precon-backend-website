@@ -28,17 +28,17 @@
       x:'',
     },
   };
-  // Five top-level items (the logo is Home); Buyers / Sellers / Investors / Join sit under Services.
   const NAV = [
-    {label:'Hyderabad', href:'hyderabad.html'},
-    {label:'Visakhapatnam', href:'visakhapatnam.html'},
-    {label:'Services', href:'services.html', sub:[
-      {label:'Buyers', href:'buyers.html'},
-      {label:'Sellers', href:'sellers.html'},
-      {label:'Investors', href:'investors.html'},
-      {label:'Join Our Brokerage', href:'join.html'},
-    ]},
+    {label:'Home', href:'index.html'},
     {label:'About Us', href:'about.html'},
+    {label:'Services', href:'services.html', sub:[
+      {label:'Hyderabad', href:'hyderabad.html'},
+      {label:'Visakhapatnam', href:'visakhapatnam.html'},
+    ]},
+    {label:'Buyers', href:'buyers.html'},
+    {label:'Sellers', href:'sellers.html'},
+    {label:'Investors', href:'investors.html'},
+    {label:'Join Our Brokerage', href:'join.html'},
     {label:'Contact', href:'contact.html'},
   ];
 
@@ -81,14 +81,30 @@
       return `<li><a href="${n.href}" class="${isActive?'active':''}">${n.label}</a></li>`;
     }).join('');
 
-    const tel=CONFIG.tbPhoneHref||CONFIG.phoneHref, telText=CONFIG.tbPhone||CONFIG.phone;
     return `
+    <div class="topbar"><div class="wrap">
+      <div class="topbar-tag">${CONFIG.tag||'Canadian Brokerage · Hyderabad · Visakhapatnam'}</div>
+      <div class="topbar-right">
+        <a href="${CONFIG.tbPhoneHref||CONFIG.phoneHref}" aria-label="Call us">${ICON.phone}<span class="tb-text">${CONFIG.tbPhone||CONFIG.phone}</span></a>
+        ${CONFIG.phone2?`<a class="tb-phone2" href="tel:${CONFIG.phone2.replace(/\s/g,'')}" aria-label="Call us (second number)">${ICON.phone}<span class="tb-text">${CONFIG.phone2}</span></a>`:''}
+        <a href="${CONFIG.tbWhatsapp||CONFIG.whatsapp}" target="_blank" rel="noopener" aria-label="Message us on WhatsApp">${ICON.whatsapp}<span class="tb-text">WhatsApp</span></a>
+        <a href="mailto:${CONFIG.tbEmail||CONFIG.email}" aria-label="Email us">${ICON.mail}<span class="tb-text">${CONFIG.tbEmail||CONFIG.email}</span></a>
+      </div>
+    </div></div>
     <header class="site-header" id="siteHeader"><div class="wrap"><nav class="nav" aria-label="Primary">
       ${BRAND}
-      <ul class="nav-list">${navItems}</ul>
+      <div class="nav-main">
+        <div class="nav-util">
+          <div class="nav-social" aria-label="Social media">${socialLinks()}</div>
+          <a class="nav-util-link" href="${CONFIG.tbPhoneHref||CONFIG.phoneHref}">${ICON.phone}<span>${CONFIG.tbPhone||CONFIG.phone}</span></a>
+          ${CONFIG.phone2?`<a class="nav-util-link nav-util-phone2" href="tel:${CONFIG.phone2.replace(/\s/g,'')}"><span>${CONFIG.phone2}</span></a>`:''}
+          <a class="nav-util-link" href="mailto:${CONFIG.tbEmail||CONFIG.email}">${ICON.mail}<span>${CONFIG.tbEmail||CONFIG.email}</span></a>
+          <a class="btn btn--sm nav-util-btn" href="contact.html">Get Started</a>
+        </div>
+        <ul class="nav-list">${navItems}</ul>
+      </div>
       <div class="nav-cta">
-        <a class="nav-phone" href="${tel}" aria-label="Call ${telText}">${ICON.phone}<span>${telText}</span></a>
-        <a class="btn btn--sm nav-enquire" href="contact.html">Enquire</a>
+        <a class="btn btn--sm" href="contact.html">Get Started</a>
         <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><span></span></button>
       </div>
     </nav></div></header>
@@ -97,7 +113,7 @@
       <div class="m-head">${BRAND}<button class="close-x" id="closeNav" aria-label="Close menu">
         <svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <nav class="m-links" aria-label="Mobile primary">${buildMobileLinks(active)}</nav>
-      <a class="btn btn--block m-cta" href="contact.html">Enquire ${ICON.arrow}</a>
+      <a class="btn btn--block m-cta" href="contact.html">Get Started ${ICON.arrow}</a>
     </aside>`;
   }
 
@@ -177,8 +193,6 @@
   /* ---------------- behaviours ---------------- */
   function wireNav(){
     const header=document.getElementById('siteHeader');
-    const hdr=document.querySelector('[data-gh-header]'), first=hdr&&hdr.nextElementSibling;
-    if(header&&first&&first.matches('.hero2,.hero')) document.body.classList.add('hdr-over');
     const onScroll=()=>header&&header.classList.toggle('is-stuck',window.scrollY>8);
     onScroll();window.addEventListener('scroll',onScroll,{passive:true});
 
