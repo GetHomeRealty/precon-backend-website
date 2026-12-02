@@ -324,37 +324,6 @@
   </div>
 </section>
 
-<!-- GET IN TOUCH — glass contact panel + enquiry form (saves to Admin → Leads) -->
-<section class="gt-sec" id="get-in-touch">
-  <div class="gt-glow" aria-hidden="true"><span></span><span></span></div>
-  <div class="wrap">
-    <div class="gt-grid">
-      <div class="gt-col">
-        <p class="gt-label">Contact info</p>
-        <div class="gt-card gt-info">
-          <h2 class="gt-title">Get in Touch</h2>
-          <p class="gt-lead">We&rsquo;re here to help you buy, sell, invest or lease in Hyderabad and Visakhapatnam &mdash; with the transparency of a Canadian brokerage, from first call to handover.</p>
-          <ul class="gt-list" data-gt-list></ul>
-          <div class="gt-social" data-gt-social aria-label="Social media"></div>
-        </div>
-      </div>
-      <div class="gt-col">
-        <p class="gt-label">Send an enquiry</p>
-        <div class="gt-card">
-          <form class="gh-form gt-form" data-inquiry="General enquiry">
-            <div class="form-success">Thank you &mdash; your enquiry has been received. An advisor will contact you shortly.</div>
-            <div class="field"><label class="gt-sr" for="gt-name">Name</label><input id="gt-name" class="input" type="text" required autocomplete="name" placeholder="Your Name *"><span class="err-msg">Please enter your name.</span></div>
-            <div class="field"><label class="gt-sr" for="gt-phone">Phone</label><input id="gt-phone" class="input" type="tel" required autocomplete="tel" placeholder="Phone Number *"><span class="err-msg">Enter a valid phone number.</span></div>
-            <div class="field"><label class="gt-sr" for="gt-email">Email</label><input id="gt-email" class="input" type="email" required autocomplete="email" placeholder="Email Address *"><span class="err-msg">Enter a valid email.</span></div>
-            <div class="field"><label class="gt-sr" for="gt-msg">Message</label><textarea id="gt-msg" class="textarea" rows="3" placeholder="Write your message&hellip;"></textarea></div>
-            <button class="gt-btn" type="submit">Send Message</button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- STATS -->
 <section class="section section--tight" style="padding-block:clamp(20px,3vw,36px)">
   <div class="wrap">
@@ -490,6 +459,37 @@
       <h2 class="h2">What our clients say</h2></div>
     <div class="grid cols-3" id="testimonials"></div>
     <p class="swipe-hint" aria-hidden="true">Swipe to see more</p>
+  </div>
+</section>
+
+<!-- GET IN TOUCH — glass contact panel + enquiry form (saves to Admin → Leads) -->
+<section class="gt-sec" id="get-in-touch">
+  <div class="gt-glow" aria-hidden="true"><span></span><span></span></div>
+  <div class="wrap">
+    <div class="gt-grid">
+      <div class="gt-col">
+        <p class="gt-label">Contact info</p>
+        <div class="gt-card gt-info">
+          <h2 class="gt-title">Get in Touch</h2>
+          <p class="gt-lead">We&rsquo;re here to help you buy, sell, invest or lease in Hyderabad and Visakhapatnam &mdash; with the transparency of a Canadian brokerage, from first call to handover.</p>
+          <ul class="gt-list" data-gt-list></ul>
+          <div class="gt-social" data-gt-social aria-label="Social media"></div>
+        </div>
+      </div>
+      <div class="gt-col">
+        <p class="gt-label">Send an enquiry</p>
+        <div class="gt-card">
+          <form class="gh-form gt-form" data-inquiry="General enquiry">
+            <div class="form-success">Thank you &mdash; your enquiry has been received. An advisor will contact you shortly.</div>
+            <div class="field"><label class="gt-sr" for="gt-name">Name</label><input id="gt-name" class="input" type="text" required autocomplete="name" placeholder="Your Name *"><span class="err-msg">Please enter your name.</span></div>
+            <div class="field"><label class="gt-sr" for="gt-phone">Phone</label><input id="gt-phone" class="input" type="tel" required autocomplete="tel" placeholder="Phone Number *"><span class="err-msg">Enter a valid phone number.</span></div>
+            <div class="field"><label class="gt-sr" for="gt-email">Email</label><input id="gt-email" class="input" type="email" required autocomplete="email" placeholder="Email Address *"><span class="err-msg">Enter a valid email.</span></div>
+            <div class="field"><label class="gt-sr" for="gt-msg">Message</label><textarea id="gt-msg" class="textarea" rows="3" placeholder="Write your message&hellip;"></textarea></div>
+            <button class="gt-btn" type="submit">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -660,8 +660,8 @@ window.GHR_PAGE_INIT=function(){
     ['shield','Lower Risk','Due diligence and verified data behind every recommendation.'],
   ];
   document.getElementById('investHighlights').innerHTML=ih.map(x=>`
-    <div class="card" style="background:#1d1916;border-color:rgba(255,255,255,.12);color:#fff">
-      <div class="ic" style="background:rgba(200,16,46,.18)">${I[x[0]]}</div>
+    <div class="card" style="color:#fff">
+      <div class="ic">${I[x[0]]}</div>
       <h3 style="color:#fff;margin-top:.6rem">${x[1]}</h3>
       <p style="color:rgba(255,255,255,.72)">${x[2]}</p>
     </div>`).join('');

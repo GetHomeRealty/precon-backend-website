@@ -2298,3 +2298,93 @@ section[id],[id].section{scroll-margin-top:calc(var(--header-h) + 18px)}
   .hs-slide img{transform:none}
   .pm-sl[aria-hidden="false"] .pm-body>*{animation:none}
 }
+
+/* =====================================================================
+   Premium pass 1: calm colours. Red is kept for buttons only; gold is the
+   accent (labels, thin lines, icons); navy carries the dark sections; cards
+   are clean white with soft shadows. Delete this block to go back.
+   ===================================================================== */
+:root{--gold-ink:#8E6E3A;--gold-line:#C9A46A;--gold-pale:#E8D3A6;--navy:#122340;--navy-deep:#0b1730;
+  --tile-grad:linear-gradient(135deg,#FAF6EE 0%,#F3EADB 100%);
+  --card-shadow-hover:0 2px 4px rgba(18,35,64,.04),0 22px 44px rgba(18,35,64,.12)}
+
+/* small labels: gold, not red */
+.eyebrow{color:var(--gold-ink)}
+.eyebrow::before,.eyebrow.on-dark::before{background:var(--gold-line)}
+.eyebrow.on-dark{color:var(--gold-pale)}
+
+/* stats: navy figures, gold rule */
+.stat b{color:var(--navy)}
+.section--ink .stat b{color:var(--gold-pale)}
+
+/* content cards (services, highlights, stories): plain white, soft shadow, gold top line on hover */
+.card,.story{background:#fff}
+.card::before,.story::before{display:none}
+.card:hover,.story:hover{border-color:rgba(201,164,106,.45)}
+.card::after,.story::after{height:2px;background:linear-gradient(90deg,transparent,var(--gold-line),transparent)}
+.card .ic,.story-ic{background:var(--tile-grad);color:var(--gold-ink);box-shadow:inset 0 0 0 1px rgba(176,141,87,.18)}
+.card:hover .ic,.story:hover .story-ic{background:var(--navy);color:var(--gold-pale);box-shadow:0 10px 22px rgba(18,35,64,.22)}
+.card:hover h3,.story:hover .story-title{color:var(--navy)}
+.card .card-link{color:var(--navy)}
+.card .ic,.story-ic{box-shadow:inset 0 0 0 1px rgba(176,141,87,.18)}
+
+/* amenities: no pink wash, white cards, gold icons and numbers */
+.amen-sec{background:#fff}
+.amen-card{background:#fff}
+.amen-card:hover{border-color:rgba(201,164,106,.45);box-shadow:var(--card-shadow-hover)}
+.amen-num{-webkit-text-stroke-color:rgba(176,141,87,.22)}
+.amen-card:hover .amen-num{-webkit-text-stroke-color:rgba(176,141,87,.5)}
+.amen-ic{color:var(--gold-ink);background:var(--tile-grad);box-shadow:inset 0 0 0 1px rgba(176,141,87,.18)}
+.amen-card:hover .amen-ic{background:var(--navy);color:var(--gold-pale);box-shadow:0 10px 22px rgba(18,35,64,.22)}
+.amen-count b{color:var(--navy)}
+.amen-note a{color:var(--navy)}
+.amen-chip{border-color:rgba(176,141,87,.25)}
+.amen-chip svg{color:var(--gold-ink)}
+.amen-tab{border-color:rgba(18,35,64,.15)}
+.amen-tab:hover{border-color:var(--gold-line);color:var(--navy)}
+.amen-tab.is-on{background:var(--navy);color:#fff;box-shadow:0 8px 20px rgba(18,35,64,.2)}
+.amen-need{-webkit-text-stroke-color:var(--navy)}
+
+/* closing call-to-action band: navy instead of wine-red */
+.cta-band::before{background:radial-gradient(90% 120% at 50% 0%,#1d3560 0%,var(--navy) 55%,var(--navy-deep) 100%)}
+.cta-band h2::after{content:"";display:block;width:56px;height:2px;margin:1rem auto 0;background:var(--gold-line)}
+
+/* Get in Touch: deep navy, one gold accent, white form fields; the only red is the button */
+.gt-sec{background:radial-gradient(90% 80% at 50% 0%,#1d3560 0%,var(--navy) 50%,var(--navy-deep) 100%);color:#fff}
+.gt-sec::before{display:none}
+.gt-glow{display:none}
+.gt-sec::after{background:linear-gradient(90deg,transparent,rgba(201,164,106,.7),transparent)}
+.gt-label{color:var(--gold-pale);letter-spacing:.14em;text-transform:uppercase;font-size:.74rem}
+.gt-card{background:rgba(255,255,255,.04);border:1px solid rgba(232,211,166,.22);backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:0 28px 60px rgba(5,10,22,.35)}
+.gt-card::before{display:none}
+.gt-card::after{top:auto;bottom:-1px;left:12%;right:12%;height:1px;filter:none;background:linear-gradient(90deg,transparent,var(--gold-line),transparent)}
+.gt-title{color:#fff}
+.gt-title::after{background:var(--gold-line);height:2px}
+.gt-lead{color:rgba(255,255,255,.78)}
+.gt-list li,.gt-list a{color:#e4e9f3}
+.gt-list a:hover{color:var(--gold-pale)}
+.gt-ic{background:rgba(232,211,166,.08);border-color:rgba(232,211,166,.28);color:var(--gold-pale)}
+.gt-social a{background:transparent;border-color:rgba(232,211,166,.35);color:var(--gold-pale)}
+.gt-social a:hover{background:var(--gold-line);border-color:var(--gold-line);color:var(--navy)}
+.gt-form .input,.gt-form .textarea{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.gt-form .input::placeholder,.gt-form .textarea::placeholder{color:rgba(255,255,255,.6)}
+.gt-form .input:focus,.gt-form .textarea:focus{background:rgba(255,255,255,.1);border-color:var(--gold-line);box-shadow:0 0 0 3px rgba(201,164,106,.2)}
+.gt-form .err-msg{color:#ffb3bd}
+.gt-btn{background:var(--red);color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.gt-btn:hover{background:#b30e21;color:#fff;box-shadow:0 18px 38px rgba(0,0,0,.4)}
+/* dark sections: navy instead of brown-black; ticks and icons in gold */
+.section--ink{background:radial-gradient(90% 80% at 30% 0%,#1d3560 0%,var(--navy) 55%,var(--navy-deep) 100%)}
+.section--ink .card{background:rgba(255,255,255,.04)!important;border-color:rgba(232,211,166,.16)!important}
+.section--ink .card:hover{border-color:rgba(232,211,166,.45)!important;box-shadow:0 22px 46px rgba(0,0,0,.35)}
+.section--ink .card .ic{background:rgba(232,211,166,.08);color:var(--gold-pale);box-shadow:inset 0 0 0 1px rgba(232,211,166,.28)}
+.section--ink .card:hover .ic{background:var(--gold-line);color:var(--navy)}
+.ticks .tk{background:transparent;color:var(--gold-ink);box-shadow:inset 0 0 0 1.5px var(--gold-line)}
+.section--ink .ticks .tk{color:var(--gold-pale)}
+/* closing band: light cream panel with a gold line, so it doesn't repeat the navy enquiry block above */
+.cta-band{color:var(--navy);border:1px solid rgba(201,164,106,.35)}
+.cta-band::before{background:linear-gradient(180deg,#FBF8F2 0%,#F4ECDD 100%)}
+.cta-band h2{color:var(--navy)}
+.cta-band p{color:var(--slate)}
+.cta-band .btn--light{--bg:var(--red);--fg:#fff;--bd:var(--red);background:var(--red);color:#fff;border-color:var(--red)}
+.cta-band .btn--light:hover{--bg:#b30e21;background:#b30e21;color:#fff}
