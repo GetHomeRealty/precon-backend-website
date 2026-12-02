@@ -2388,3 +2388,38 @@ section[id],[id].section{scroll-margin-top:calc(var(--header-h) + 18px)}
 .cta-band p{color:var(--slate)}
 .cta-band .btn--light{--bg:var(--red);--fg:#fff;--bd:var(--red);background:var(--red);color:#fff;border-color:var(--red)}
 .cta-band .btn--light:hover{--bg:#b30e21;background:#b30e21;color:#fff}
+
+/* =====================================================================
+   Premium pass 2: elegant typography. Playfair Display (serif) for the big
+   headlines, project names and key figures; Inter for everything else
+   (small headings, labels, buttons). Delete this block to go back.
+   ===================================================================== */
+:root{--ff-serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --ff-display:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,.h1,.h2,.hero2-title,.amen-title,.gt-title,.cta-band h2,.cp-form-title,
+.hs-cap b,.pm-title,.pm-sltitle,.feat-name,.dv-name,.stat b,.prop-price,.pm-avail-v,.tm-score b,.hero2-badge b,.hero2-float b{
+  font-family:var(--ff-serif);font-weight:600;letter-spacing:0}
+h1,h2,.h1,.h2{line-height:1.12}
+h3,h4,.h3{font-family:var(--ff-display);font-weight:600;letter-spacing:-.005em}
+.stat b,.prop-price,.pm-avail-v,.tm-score b{font-variant-numeric:lining-nums tabular-nums}
+
+/* hero: elegant caps, the middle word in gold italic (no outline or shimmer) */
+.hero2-title{font-weight:500;letter-spacing:.02em;line-height:1.02}
+.hero2-title .ln.outline{font-style:italic;font-weight:500;text-transform:none;letter-spacing:0;
+  color:var(--gold-pale);-webkit-text-stroke:0;text-stroke:0;background:none}
+.hero2-title.is-active .ln.outline{animation:heroMask .95s cubic-bezier(.16,.84,.24,1) forwards .17s}
+.hero2-title .ln:last-child::after{height:2px;bottom:-.12em;background:var(--gold-line)}
+
+/* amenities title: plain navy serif, "You Need" in gold italic */
+.amen-title{font-weight:600;letter-spacing:0;line-height:1.02}
+.amen-you,.amen-need{font-style:italic;font-weight:500;color:var(--gold-ink);background:none;-webkit-text-stroke:0;-webkit-background-clip:border-box;background-clip:border-box}
+.amen-num,.card--rich .card-num,.cp-n{font-family:var(--ff-serif);font-style:italic;font-weight:500}
+
+/* tour panel name and section headings a touch larger to suit the serif */
+.hs-cap b{font-weight:500}
+.gt-title{font-weight:600}
+/* leftover reds from pass 1 */
+.section--featured .eyebrow{color:var(--gold-ink)}
+.amen-badge{color:var(--gold-ink);border-color:rgba(201,164,106,.55)}
+.card--rich .card-num,.cp-n{-webkit-text-stroke-color:rgba(176,141,87,.35)}
+.card--rich:hover .card-num{-webkit-text-stroke-color:rgba(176,141,87,.6)}
