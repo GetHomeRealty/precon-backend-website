@@ -166,6 +166,7 @@
         <div class="dv-img-bg" style="background-image:${gradFor(d)}"${isRealImg(d)?` data-bg="${bgForDev(d).replace(/"/g,'&quot;')}"${variant(realImgs(d)[0],'.sm')?` data-sm="${variant(realImgs(d)[0],'.sm')}"`:''}`:''}></div>
         ${d.config?`<span class="dv-config">${d.config}</span>`:''}
         ${st!==NA?`<span class="dv-status">${st}</span>`:''}
+        ${window.GHR.heartBtn?window.GHR.heartBtn(d.id,'gh-heart--card'):''}
       </div>
       <div class="dv-body">
         <div class="dv-dev">${d.developer}</div>
@@ -788,6 +789,7 @@
     return `<div class="pm-deckhead"><button type="button" class="pm-back" data-pm-close aria-label="Back to projects">&#8592;<span> Back</span></button>
       <span class="pm-dtitle">${esc(S.d.name)}</span><nav class="pm-steps" role="tablist" aria-label="${esc(S.d.name)} — sections"><span class="pm-ink" aria-hidden="true"></span>${slides.map((s,i)=>
       `<button type="button" role="tab" class="pm-step" data-go="${i}" aria-controls="pm-sl-${i}">${esc(s.label)}</button>`).join('')}</nav>
+      ${window.GHR.heartBtn?window.GHR.heartBtn(S.d.id,'gh-heart--pm'):''}
       <button class="pm-close" data-pm-close aria-label="Close details">&times;</button></div>
     <div class="pm-deck" data-deck><div class="pm-strack" data-strack>${slides.map((s,i)=>
       `<section class="pm-sl" id="pm-sl-${i}" role="tabpanel" aria-label="${esc(s.label)}" data-sl="${i}">${s.html}</section>`).join('')}</div></div>

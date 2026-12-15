@@ -99,12 +99,14 @@
           <a class="nav-util-link" href="${CONFIG.tbPhoneHref||CONFIG.phoneHref}">${ICON.phone}<span>${CONFIG.tbPhone||CONFIG.phone}</span></a>
           ${CONFIG.phone2?`<a class="nav-util-link nav-util-phone2" href="tel:${CONFIG.phone2.replace(/\s/g,'')}"><span>${CONFIG.phone2}</span></a>`:''}
           <a class="nav-util-link" href="mailto:${CONFIG.tbEmail||CONFIG.email}">${ICON.mail}<span>${CONFIG.tbEmail||CONFIG.email}</span></a>
+          ${savedBtn('nav-saved--desk')}
           <a class="btn btn--sm nav-util-btn" href="contact.html">Get Started</a>
         </div>
         <ul class="nav-list">${navItems}</ul>
       </div>
       <div class="nav-cta">
         <a class="btn btn--sm" href="contact.html">Get Started</a>
+        ${savedBtn('nav-saved--mob')}
         <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><span></span></button>
       </div>
     </nav></div></header>
@@ -449,6 +451,82 @@
       .sort((a,b)=>b.n-a.n||(b.last||0)-(a.last||0)).slice(0,50);
   };
 
+  /* ---------------- saved communities ----------------
+     Visitors tap a heart on a project (directory card, featured card, project popup); the ids
+     are kept in THEIR browser only (localStorage) — no account. The header heart opens the list. */
+  const SKEY='ghr_saved', SID=/^[a-z0-9-]{2,100}$/;
+  const HEART='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.1 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>';
+  function savedIds(){ try{ const a=JSON.parse(localStorage.getItem(SKEY)||'[]'); return Array.isArray(a)?a.filter(x=>typeof x==='string'&&SID.test(x)):[]; }catch(e){ return []; } }
+  function setSaved(a){ try{ localStorage.setItem(SKEY,JSON.stringify(a.slice(0,100))); }catch(e){} syncSaved(); }
+  function isSaved(id){ return savedIds().indexOf(id)>-1; }
+  function toggleSaved(id){
+    if(!SID.test(id||'')) return;
+    const a=savedIds(), i=a.indexOf(id);
+    if(i>-1) a.splice(i,1); else a.unshift(id);
+    setSaved(a);
+  }
+  function savedProject(id){ return (window.GHR.GHR_DEVELOPERS||[]).find(d=>d.id===id); }
+  const cityPage=d=>/visakhapatnam|vizag/i.test(d.city||'')?'visakhapatnam.html':'hyderabad.html';
+  function savedThumb(d){
+    const imgs=((window.GHR.GHR_IMAGES||{})[d.id])||(((window.GHR.GHR_DETAILS||{})[d.id]||{}).images)||[];
+    const u=imgs.find(x=>typeof x==='string'&&x)||'';
+    if(!u) return null;
+    const m=u.match(/^\/?(assets\/img\/projects\/[^?#]+?)(?:\.sm|\.th)?\.webp$/);
+    return { src:m?'/'+m[1]+'.th.webp':u, full:u };
+  }
+  // a heart toggle for any project; drop it into a card or popup
+  window.GHR.heartBtn=function(id,cls){
+    const on=isSaved(id);
+    return `<button type="button" class="gh-heart${cls?' '+cls:''}${on?' is-on':''}" data-save="${id}" aria-pressed="${on}" aria-label="${on?'Remove from':'Add to'} saved communities">${HEART}</button>`;
+  };
+  window.GHR.saved={ ids:savedIds, has:isSaved, toggle:toggleSaved };
+  function savedListHtml(){
+    const list=savedIds().map(savedProject).filter(Boolean);
+    if(!list.length) return `<div class="sv-empty">${HEART}<p><b>No saved communities yet</b>Tap the heart on any Hyderabad or Visakhapatnam project to keep it here.</p>
+      <a class="btn btn--sm" href="hyderabad.html#projects">Browse Hyderabad</a> <a class="btn btn--sm btn--ghost" href="visakhapatnam.html#projects">Browse Vizag</a></div>`;
+    return `<ul class="sv-list">${list.map(d=>{ const t=savedThumb(d);
+      return `<li class="sv-item"><a class="sv-link" href="${cityPage(d)}?project=${d.id}">
+        <span class="sv-img${t?'':' sv-img--noimg'}">${t?`<img src="${t.src}" data-full="${t.full}" alt="" decoding="async" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}else{this.remove()}">`:''}</span>
+        <span class="sv-txt"><b>${d.name}</b><small>${[d.area,d.city].filter(Boolean).join(', ')}</small>${d.rate&&d.rate!=='—'?`<em>${d.rate}</em>`:''}</span></a>
+        <button type="button" class="sv-remove" data-save="${d.id}" aria-label="Remove ${d.name} from saved">&times;</button></li>`; }).join('')}</ul>
+      <a class="btn btn--block sv-cta" href="contact.html">Enquire about these ${ICON.arrow}</a>`;
+  }
+  function syncSaved(){
+    const ids=savedIds(), n=ids.filter(savedProject).length;
+    document.querySelectorAll('[data-saved-count]').forEach(b=>{ b.textContent=n; b.hidden=!n; });
+    document.querySelectorAll('[data-saved-open]').forEach(b=>b.setAttribute('aria-label',`Saved communities (${n})`));
+    document.querySelectorAll('[data-save].gh-heart').forEach(b=>{ const on=ids.indexOf(b.dataset.save)>-1;
+      b.classList.toggle('is-on',on); b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',`${on?'Remove from':'Add to'} saved communities`); });
+    const body=document.getElementById('savedBody'); if(body&&document.getElementById('savedPanel').classList.contains('open')) body.innerHTML=savedListHtml();
+  }
+  function wireSaved(){
+    const panel=document.createElement('aside');
+    panel.className='sv-panel'; panel.id='savedPanel'; panel.setAttribute('aria-label','Saved communities'); panel.setAttribute('aria-hidden','true');
+    panel.innerHTML=`<div class="sv-head"><h3>Saved communities</h3><button type="button" class="close-x" data-saved-close aria-label="Close saved communities">
+      <svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <p class="sv-note">Saved on this device only.</p><div class="sv-body" id="savedBody"></div>`;
+    const scrim=document.createElement('div'); scrim.className='sv-scrim'; scrim.setAttribute('data-saved-close','');
+    document.body.appendChild(scrim); document.body.appendChild(panel);
+    let opener=null;
+    const open=()=>{ document.getElementById('savedBody').innerHTML=savedListHtml(); panel.classList.add('open'); scrim.classList.add('open');
+      panel.setAttribute('aria-hidden','false'); setTimeout(()=>{ const c=panel.querySelector('[data-saved-close]'); c&&c.focus(); },50); };
+    const close=()=>{ panel.classList.remove('open'); scrim.classList.remove('open'); panel.setAttribute('aria-hidden','true'); opener&&opener.focus&&opener.focus(); };
+    document.addEventListener('click',e=>{
+      const s=e.target.closest('[data-save]');
+      if(s){ e.preventDefault(); e.stopPropagation(); const id=s.dataset.save, was=isSaved(id); toggleSaved(id);
+        if(!was&&s.classList.contains('gh-heart')){ s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); } return; }
+      const o=e.target.closest('[data-saved-open]'); if(o){ e.preventDefault(); opener=o; open(); return; }
+      if(e.target.closest('[data-saved-close]')) close();
+      else if(panel.classList.contains('open')&&e.target.closest('.sv-link')) close();
+    },true);
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&panel.classList.contains('open')) close(); });
+    window.addEventListener('storage',e=>{ if(e.key===SKEY) syncSaved(); });   // other tabs
+    // hearts added later (directory, popup) pick up their state on the next sync
+    window.GHR.syncSaved=syncSaved;
+    syncSaved();
+  }
+  const savedBtn=cls=>`<button type="button" class="nav-saved ${cls}" data-saved-open aria-label="Saved communities">${HEART}<span class="nav-saved-n" data-saved-count hidden>0</span></button>`;
+
   /* ---------------- boot ---------------- */
   document.addEventListener('DOMContentLoaded',()=>{
     // server-rendered project pages (/projects/<slug>) mark themselves for the view tally
@@ -456,7 +534,7 @@
     const page=document.body.getAttribute('data-page')||'index.html';
     const h=document.querySelector('[data-gh-header]');if(h)h.innerHTML=buildHeader(page);
     const f=document.querySelector('[data-gh-footer]');if(f)f.innerHTML=buildFooter();
-    wireNav();wireForms();renderProperties();wireWhatsApp();
+    wireNav();wireSaved();wireForms();renderProperties();wireWhatsApp();
     if(window.GHR_PAGE_INIT)window.GHR_PAGE_INIT();
     if(window.GHR.applyCms)window.GHR.applyCms(page); // admin-managed text/images (cms.js)
     autoReveal(); // section headings, text, cards and images fade up as they scroll into view

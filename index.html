@@ -546,6 +546,7 @@ window.GHR_PAGE_INIT=function(){
     return `<a class="feat-card${big}" href="${page}?project=${d.id}" style="--i:${i}">
       <div class="feat-img" data-pid="${d.id}"${img?'':' data-noimg'}></div>
       <div class="feat-tint"></div>
+      ${window.GHR.heartBtn?window.GHR.heartBtn(d.id,'gh-heart--card'):''}
       <span class="feat-sheen" aria-hidden="true"></span>
       <div class="feat-meta">
         <span class="feat-city">${I.pin}${d.area}, ${d.city}</span>
