@@ -21,9 +21,9 @@
     leadsApi:'',
     // social profiles — add a URL here and the icon appears in the footer
     social:{
-      yt:'https://www.youtube.com/@gethomerealty7461',
+      yt:'https://www.youtube.com/@gethomerealty-india',
       ig:'https://www.instagram.com/get_home_realty_india/',
-      fb:'https://www.facebook.com/GetHomeRealty',
+      fb:'https://www.facebook.com/profile.php?id=61596350708605',
       in:'',
       x:'',
     },
