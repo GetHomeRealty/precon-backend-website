@@ -349,33 +349,6 @@
   </div>
 </section>
 
-<!-- EVERYTHING YOU NEED: amenities across the projects we list (counts come from the project data) -->
-<section class="section amen-sec" id="amenities">
-  <!-- full-width rule with the count badge -->
-  <div class="amen-rule"><span class="amen-badge" data-amen-total>12 Amenities</span></div>
-  <div class="wrap">
-    <div class="amen-head">
-      <div class="amen-head-txt">
-        <p class="eyebrow">Life inside</p>
-        <h2 class="amen-title">Everything<br><span class="amen-you">You</span> <span class="amen-need">Need</span></h2>
-        <p class="amen-lead">The comforts our Hyderabad &amp; Visakhapatnam projects are built around &mdash; wellness, play and everyday convenience, in the communities we help you buy into.</p>
-      </div>
-      <div class="amen-tabs" role="tablist" aria-label="Filter amenities">
-        <button type="button" class="amen-tab is-on" data-amen-cat="" role="tab" aria-selected="true">All</button>
-        <button type="button" class="amen-tab" data-amen-cat="wellness" role="tab" aria-selected="false">Wellness</button>
-        <button type="button" class="amen-tab" data-amen-cat="social" role="tab" aria-selected="false">Fun &amp; Social</button>
-        <button type="button" class="amen-tab" data-amen-cat="facilities" role="tab" aria-selected="false">Facilities</button>
-      </div>
-    </div>
-  </div>
-  <!-- edge-to-edge ticker -->
-  <div class="amen-marquee" aria-hidden="true"><div class="amen-track" id="amenTrack"></div></div>
-  <div class="wrap">
-    <div class="amen-grid" id="amenGrid"></div>
-    <p class="amen-note">Counts show how many of the projects we list mention each amenity. <a href="hyderabad.html#projects">Explore Hyderabad projects</a> &middot; <a href="visakhapatnam.html#projects">Explore Visakhapatnam projects</a></p>
-  </div>
-</section>
-
 <!-- INVESTORS HIGHLIGHT -->
 <section class="section section--ink">
   <div class="wrap split">
@@ -527,44 +500,6 @@ window.GHR_PAGE_INIT=function(){
       <div class="prop-actions" style="border:0;padding-top:1.2rem;margin-top:auto"><a class="btn btn--sm btn--ghost" href="services.html">Learn More</a></div></article>`).join('');
 
 
-  // "Everything You Need" — amenity cards; each shows how many listed projects mention it
-  (function(){
-    const grid=document.getElementById('amenGrid'); if(!grid) return;
-    const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-    const AM=[
-      ['wellness','Swimming Pool','Resort-style pools with separate kids&rsquo; splash areas.',/\bswimming\b|\bpools?\b/,sv('<path d="M19 5a2 2 0 0 0-2 2v11"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M7 13h10"/><path d="M7 9h10"/><path d="M9 5a2 2 0 0 0-2 2v11"/>')],
-      ['wellness','Gym &amp; Fitness','Fully equipped gyms and fitness studios on site.',/\bgym|\bfitness/,sv('<path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/>')],
-      ['wellness','Yoga &amp; Meditation','Quiet decks and studios for yoga and mindfulness.',/\byoga|meditation/,sv('<circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>')],
-      ['wellness','Jogging &amp; Cycling Tracks','Landscaped tracks for a run, walk or ride.',/jogging|walking track|cycling track|running track/,sv('<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>')],
-      ['social','Clubhouse','Grand clubhouses with lounges, caf&eacute;s and party spaces.',/club ?house/,sv('<path d="M10 22v-6.57"/><path d="M12 11h.01"/><path d="M12 7h.01"/><path d="M14 15.43V22"/><path d="M15 16a5 5 0 0 0-6 0"/><path d="M16 11h.01"/><path d="M16 7h.01"/><path d="M8 11h.01"/><path d="M8 7h.01"/><rect x="4" y="2" width="16" height="20" rx="2"/>')],
-      ['social','Kids&rsquo; Play Area','Safe, soft-floored play zones for little ones.',/\bkids|children|play ?area|toddler/,sv('<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/>')],
-      ['social','Sports Courts','Tennis, badminton, basketball and cricket practice.',/tennis|badminton|basketball|cricket|squash|\bcourts?\b/,sv('<path d="M11 7a16 16 20 0 1 10.98 4.362"/><path d="M12 12a13 13 0 0 1-8.66 5"/><path d="M16.83 13.634a16 16 0 0 1-9.267 7.328"/><path d="M20.66 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10"/><path d="M8.17 15.366a16 16 0 0 1-1.713-11.69"/><circle cx="12" cy="12" r="10"/>')],
-      ['social','Indoor Games','Billiards, table tennis and gaming lounges.',/indoor games?|games? room|gaming|billiards?|snooker|table tennis/,sv('<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>')],
-      ['facilities','24/7 Security','Gated communities with CCTV and on-site security.',/cctv|security|surveillance|gated/,sv('<path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97"/><path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z"/><path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15"/><path d="M2 21v-4"/><path d="M7 9h.01"/>')],
-      ['facilities','Power Backup','Generator backup for common areas and homes.',/power back ?up|\bdg\b|generator/,sv('<path d="m11 7-3 5h4l-3 5"/><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935"/><path d="M22 14v-4"/><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936"/>')],
-      ['facilities','Green Spaces','Landscaped gardens, parks and open lawns.',/landscap|\bparks?\b|garden|green/,sv('<path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/>')],
-      ['facilities','Covered Parking','Dedicated, covered parking for residents.',/parking/,sv('<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>')],
-    ];
-    const devs=window.GHR.GHR_DEVELOPERS||[], DET=window.GHR.GHR_DETAILS||{};
-    const text=devs.map(d=>DET[d.id]?JSON.stringify(DET[d.id]).toLowerCase():'');
-    grid.innerHTML=AM.map((a,i)=>{
-      const n=text.filter(t=>t&&a[3].test(t)).length;
-      return `<article class="amen-card anim-up" data-cat="${a[0]}">
-        <span class="amen-num">${String(i+1).padStart(2,'0')}</span>
-        <span class="amen-ic">${a[4]}</span>
-        <h3>${a[1]}</h3><p>${a[2]}</p>
-        ${n?`<span class="amen-count"><b>${n}</b> project${n===1?'':'s'}</span>`:''}
-      </article>`;}).join('');
-    // right-to-left ticker: the list twice, so the loop is seamless
-    const track=document.getElementById('amenTrack');
-    if(track){ const chips=AM.map(a=>`<span class="amen-chip"><span class="amen-chip-ic">${a[4]}</span>${a[1]}<span class="amen-shine"></span></span>`).join(''); track.innerHTML=chips+chips; }
-    const total=document.querySelector('[data-amen-total]'); if(total) total.textContent=AM.length+' Amenities';
-    document.querySelectorAll('.amen-tab').forEach(t=>t.addEventListener('click',()=>{
-      const cat=t.dataset.amenCat;
-      document.querySelectorAll('.amen-tab').forEach(x=>{const on=x===t;x.classList.toggle('is-on',on);x.setAttribute('aria-selected',on)});
-      grid.querySelectorAll('.amen-card').forEach(c=>{c.hidden=!!cat&&c.dataset.cat!==cat});
-    }));
-  })();
 
 
   // Get in Touch: contact details and social icons from the site settings (admin-managed)
