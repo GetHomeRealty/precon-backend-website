@@ -129,7 +129,7 @@
     if(p.status!==NA) tags.push(`<span class="pop-tag">${p.status}</span>`);
     if(p.completion!==NA) tags.push(`<span class="pop-tag pop-tag--soft">${p.completion}</span>`);
     return `<div class="gh-pop gh-pop--dev">
-      <div class="pop-img" style="background-image:${bgForDev(d)}"></div>
+      <div class="pop-img" style="background-image:${isRealImg(d)&&variant(realImgs(d)[0],'.sm')?"url('"+variant(realImgs(d)[0],'.sm')+"'),"+gradFor(d):bgForDev(d)}"></div>
       <div class="pop-b">
         <div class="pop-kicker">${d.developer}</div>
         <h4>${d.name}</h4>
@@ -149,7 +149,9 @@
   // builder-hosted renders are several MB); until then the card shows its gradient.
   function lazyBackgrounds(root){
     const els=[...root.querySelectorAll('[data-bg]')];
-    const show=el=>{ el.style.backgroundImage=el.dataset.bg; el.removeAttribute('data-bg'); };
+    const show=el=>{ const bg=el.dataset.bg, sm=el.dataset.sm; el.removeAttribute('data-bg');
+      if(!sm){ el.style.backgroundImage=bg; return; }
+      const im=new Image(); im.onload=()=>{ el.style.backgroundImage=bg.replace(/url\('[^']*'\)/,"url('"+sm+"')"); }; im.onerror=()=>{ el.style.backgroundImage=bg; }; im.src=sm; };
     if(!('IntersectionObserver' in window)){ els.forEach(show); return; }
     const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ show(e.target); io.unobserve(e.target); } }),{rootMargin:'400px 0px'});
     els.forEach(el=>io.observe(el));
@@ -161,7 +163,7 @@
     const bits=[configOf(d),builtUp(d)].filter(v=>v&&v!==NA);
     return `<div class="dv" data-id="${d.id}" data-area="${d.area}" data-band="${rateBand(d)}">
       <div class="dv-img">
-        <div class="dv-img-bg" style="background-image:${gradFor(d)}"${isRealImg(d)?` data-bg="${bgForDev(d).replace(/"/g,'&quot;')}"`:''}></div>
+        <div class="dv-img-bg" style="background-image:${gradFor(d)}"${isRealImg(d)?` data-bg="${bgForDev(d).replace(/"/g,'&quot;')}"${variant(realImgs(d)[0],'.sm')?` data-sm="${variant(realImgs(d)[0],'.sm')}"`:''}`:''}></div>
         ${d.config?`<span class="dv-config">${d.config}</span>`:''}
         ${st!==NA?`<span class="dv-status">${st}</span>`:''}
       </div>
@@ -464,6 +466,10 @@
   }
   // Site-root path for stored media ("assets/…" works from any page depth).
   function mediaUrl(u){ return !u?'':(/^(https?:)?\/\//.test(u)||u.charAt(0)==='/'?u:'/'+u); }
+  // Smaller copies of the site's own project photos (made at deploy by scripts/image-variants.mjs):
+  // <name>.th.webp (400px, thumbnails) and <name>.sm.webp (900px, cards / phones). '' for any other photo.
+  function variant(u,suf){ const m=String(u||'').match(/^(\/?assets\/img\/projects\/[^?#]+?)(?:\.sm|\.th)?\.webp$/); return m?mediaUrl(m[1]+suf+'.webp'):''; }
+  const PHONE=()=>matchMedia('(max-width: 860px)').matches;
   // Images on later slides carry data-src and are loaded when their slide is shown.
   function lazyImg(u,alt,cls){ return `<img${cls?` class="${cls}"`:''} data-src="${esc(mediaUrl(u))}" alt="${esc(alt)}" decoding="async">`; }
   const factRows=rows=>`<div class="pm-facts">${rows.map(f=>`<div class="pm-fact"><span>${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join('')}</div>`;
@@ -517,10 +523,10 @@
     if(S.config!==NA) tags.push(`<span class="pm-tag pm-tag--soft">${esc(S.config)}</span>`);
     const key=[['Location',[d.area,d.city].filter(Boolean).join(', ')],['Configuration',S.config],['Possession',S.completion],['Starting price',S.price||NA]].filter(f=>f[1]&&f[1]!==NA);
     const thumbs=S.images.length>1?`<div class="pm-thumbs" aria-label="Photos">${S.images.map((u,i)=>
-      `<button type="button" class="pm-thumb${i?'':' is-on'}" data-thumb="${esc(mediaUrl(u))}" aria-label="Show photo ${i+1}"><img src="${esc(mediaUrl(u))}" alt="" loading="lazy"></button>`).join('')}</div>`:'';
+      `<button type="button" class="pm-thumb${i?'':' is-on'}" data-thumb="${esc(mediaUrl(u))}" aria-label="Show photo ${i+1}"><img src="${esc(variant(u,'.th')||mediaUrl(u))}" data-full="${esc(mediaUrl(u))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
     return `<div class="pm-gallery pm-gallery--deck">
         ${noimg ? `<div class="pm-heroimg" aria-hidden="true" style="background:${gradFor(d)}"></div>`
-          : `<img class="pm-heroimg" data-hero src="${esc(mediaUrl(hero))}" alt="${esc(d.name)}" fetchpriority="high" style="background:${gradFor(d)}">`}
+          : `<img class="pm-heroimg" data-hero src="${esc((PHONE()&&variant(hero,'.sm'))||mediaUrl(hero))}" data-full="${esc(mediaUrl(hero))}" alt="${esc(d.name)}" fetchpriority="high" style="background:${gradFor(d)}">`}
         <div class="pm-shade"></div>
         <div class="pm-hero-in">
           ${S.developer?`<div class="pm-kicker">${esc(S.developer)}</div>`:''}
@@ -855,7 +861,7 @@
     panel.querySelectorAll('[data-go-label]').forEach(b=>b.addEventListener('click',()=>{
       const j=_deck.slides.findIndex(s=>s.label===b.dataset.goLabel); if(j>=0) goSlide(j); }));
     panel.querySelectorAll('[data-thumb]').forEach(t=>t.addEventListener('click',()=>{
-      const h=panel.querySelector('[data-hero]'); if(!h) return; h.src=t.dataset.thumb;
+      const h=panel.querySelector('[data-hero]'); if(!h) return; h.dataset.full=t.dataset.thumb; h.src=t.dataset.thumb;
       panel.querySelectorAll('[data-thumb]').forEach(x=>x.classList.toggle('is-on',x===t)); }));
     wirePhotoFailures(panel);
     panel.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>openZoom(b.dataset.zoom,b.dataset.zoomAlt)));
@@ -881,9 +887,12 @@
     const hero=panel.querySelector('[data-hero]');
     const thumbsOk=()=>[...panel.querySelectorAll('[data-thumb]')].map(t=>t.dataset.thumb).filter(u=>!dead.has(u));
     const tidyStrip=()=>{ const strip=panel.querySelector('.pm-thumbs'); if(strip&&strip.querySelectorAll('[data-thumb]').length<2) strip.remove(); };
-    panel.querySelectorAll('[data-thumb]').forEach(t=>{ const im=t.querySelector('img'); if(im) onFail(im,()=>{ dead.add(t.dataset.thumb); t.remove(); tidyStrip(); }); });
+    const full=(im,fn)=>()=>{ const f=im.dataset.full; if(f&&im.getAttribute('src')!==f){ im.src=f; onFail(im,fn); } else fn(); };
+    panel.querySelectorAll('[data-thumb]').forEach(t=>{ const im=t.querySelector('img'); if(!im) return;
+      const gone=()=>{ dead.add(t.dataset.thumb); t.remove(); tidyStrip(); }; onFail(im,full(im,gone)); });
     if(hero){
       const heroFail=()=>{
+        const f=hero.dataset.full; if(f&&hero.getAttribute('src')!==f){ hero.src=f; return; }   // phone copy missing → full photo
         dead.add(hero.getAttribute('src'));
         const next=thumbsOk().find(u=>u!==hero.getAttribute('src'));
         if(next){ hero.src=next; panel.querySelectorAll('[data-thumb]').forEach(x=>x.classList.toggle('is-on',x.dataset.thumb===next)); }

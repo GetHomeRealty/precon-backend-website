@@ -5,9 +5,9 @@
   "description": "Get Home Realty admin panel + content API. Also serves the static public site from ../",
   "scripts": {
     "sync-site": "node scripts/sync-site.mjs",
-    "predev": "node scripts/sync-site.mjs",
+    "predev": "node scripts/sync-site.mjs && node scripts/image-variants.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/sync-site.mjs",
+    "prebuild": "node scripts/sync-site.mjs && node scripts/image-variants.mjs",
     "build": "next build",
     "start": "next start",
     "db:migrate": "node scripts/migrate.mjs",
